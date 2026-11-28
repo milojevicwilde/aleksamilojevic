@@ -51,7 +51,7 @@ h1{
   font-size: 13px;
   line-height: 1.5;
 }
-.text p{ margin: 0 0 1em; }
+.text p{ margin: 0 0 1em; text-wrap: pretty; }
 .text p:last-child{ margin-bottom: 0; }
 
 a{

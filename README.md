@@ -5,6 +5,7 @@ the screen, a small centred text below. No scripts, no web fonts.
 
 ```
 index.html          The page (only Milojević + Wilde and VOGELFREI are links)
+js/typeset.js       Keeps the last three words of every paragraph together (no short last lines)
 css/style.css       Styling
 favicon.ico, images/favicon.svg, favicon-48/96/192/512.png, apple-touch-icon.png
                     "AM" monogram (Helvetica-style letters) for the browser tab, Google, home screens
