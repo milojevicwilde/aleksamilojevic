@@ -45,13 +45,21 @@ h1{
 
 /* the text: small, centred, lower down */
 .text{
-  max-width: 760px;
+  max-width: 820px;
   margin: auto 0;                 /* sits in the middle of the space below the name */
   padding: 56px 0 48px;
   font-size: 13px;
   line-height: 1.5;
 }
-.text p{ margin: 0 0 1em; text-wrap: pretty; }
+.text p{
+  margin: 0 auto 1em;             /* js/typeset.js narrows each paragraph to balance its lines */
+  text-wrap: balance;             /* the same idea where the browser can do it itself */
+}
+.nb{ white-space: nowrap; }       /* names and phrases that must not be split */
+.nb.nb-off{ white-space: normal; } /* set by js/typeset.js only if a name is wider than the screen */
+@media (max-width: 340px){
+  .text{ font-size: 12px; }        /* smallest phones: the longest name still fits on one line */
+}
 .text p:last-child{ margin-bottom: 0; }
 
 a{
