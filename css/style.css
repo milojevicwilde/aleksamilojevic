@@ -34,8 +34,8 @@ body{
 /* the name: a little above the upper third, like SANAA's */
 h1{
   margin: 0;
-  padding-top: 27vh;
-  padding-top: 27svh;
+  padding-top: 26vh;
+  padding-top: 26svh;
   font-size: 22px;
   line-height: 1.2;
   font-weight: 400;               /* same weight as the text, like SANAA */
@@ -47,7 +47,7 @@ h1{
 .text{
   max-width: 900px;
   margin: 0 0 auto;               /* a fixed, proportional distance below the name */
-  padding: clamp(48px, 13vh, 128px) 0 48px;
+  padding: clamp(52px, 18vh, 172px) 0 48px;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -71,5 +71,5 @@ a:hover, a:focus-visible{ text-decoration: none; outline: none; }
 
 @media (max-width: 600px){
   h1{ padding-top: 18vh; padding-top: 18svh; font-size: 20px; }
-  .text{ padding-top: 40px; }
+  .text{ padding-top: 46px; }
 }
