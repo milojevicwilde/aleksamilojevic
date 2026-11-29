@@ -1,75 +1,1156 @@
 /* ==========================================================================
-   ALEKSA MILOJEVIĆ — personal site
-   After sanaa.co.jp: white page, Helvetica, the name centred in the upper
-   part of the screen, a small centred text block further down. Nothing else.
+   MILOJEVIĆ + WILDE — Design & Urban Planning
+   Type:  Times New Roman, bold (display / titles / wordmark)
+          Helvetica Neue, light (body, UI, meta — "semithin")
+   System fonts only — no webfont import needed.
    ========================================================================== */
 
 :root{
-  --ink: #000000;
-  --pad: clamp(20px, 6vw, 80px);
+  /* colour — a bright, near-neutral off-white used everywhere, header
+     included (no separate white band above the rule). The slide-out menu is
+     the one surface that is pure white. */
+  --bg:        #FBFBFA;   /* a tad brighter and less warm than before */
+  --bg-header: var(--bg);
+  --bg-menu:   #FFFFFF;
+  --bg-panel:  #F2F2F1;
+  --ink:       #1C1B18;
+  --ink-soft:  #6B6A62;
+  --ink-faint: #A8A79D;
+  --line:      #E1E1DF;
+  --off-black: #171613;
+  --off-white: #EEEEEB;
+  --accent:    #767C58;
+
+  /* type — client-specified: Times New Roman (bold) for display, semithin Helvetica for body */
+  --f-display: 'Times New Roman', Times, 'Liberation Serif', Georgia, serif;
+  --f-body:    'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /* layout
+     There is deliberately no global max-width any more. Content is full-bleed
+     and sits inside a constant left/right gutter (--pad), so widening the
+     browser grows the images and text in place instead of sliding the whole
+     column toward the centre of the screen. */
+  --prose: 640px;
+  --pad: clamp(20px, 5vw, 64px);
+
+  /* SPACING — three steps, used everywhere and nothing else:
+     --s3  THE unit: the visible gap between the wordmark and the header
+           rule. Used between all blocks: header rule → first line of every
+           page, "All Projects" → image, intro → grid, text → divider,
+           divider → names, image row → description, last block → footer
+           rule, and inside the footer. Text boxes are trimmed to their
+           letters (text-box, below), so the gaps match by eye.
+     --s2  inside a block: paragraph to paragraph, grid row to grid row,
+           title to text, rows of the project facts.
+     --s1  small: label to title, image to caption.                         */
+  --s1: clamp(6px, .6vw, 10px);
+  --s2: clamp(16px, 1.6vw, 24px);
+  --wm-size: clamp(1.7rem, 3.4vw, 2.5rem);     /* wordmark size */
+  /* (header height − wordmark cap height) / 2; Times New Roman caps are
+     0.662 em tall. Follows the header on every screen size. */
+  --s3: calc((var(--header-h) - .662 * var(--wm-size)) / 2);
+  --top-space: var(--s3);
+
+  /* RUNNING TEXT — one size, weight and colour for every paragraph */
+  --fs-text: .95rem;
+  --lh-text: 1.65;
+  --meta-h: 40px;       /* row under the project image: arrows + counter */
+  --header-h: clamp(68px, calc(3.4vw + 48px), 88px);  /* wordmark sits dead centre between the top of the screen and the rule */
+  --arrow-w: 34px;    /* slider + lightbox chevron hit area */
+  --arrow-gap: clamp(6px, 1.2vw, 18px);
+  --menu-w:  min(160px, 62vw);   /* slide-out menu — sized to its own text */
+
+  /* shared motion — the slide/enlarge/fade timing used site-wide */
+  --ease: cubic-bezier(.65,0,.2,1);
+  --dur: .48s;
 }
 
 *, *::before, *::after{ box-sizing: border-box; }
-html{ background: #FFFFFF; -webkit-text-size-adjust: 100%; }
+html{ scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+html{ height: 100%; }
 body{
   margin: 0;
-  background: #FFFFFF;
-  color: var(--ink);
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  font-weight: 400;
-  -webkit-font-smoothing: antialiased;
-}
-::selection{ background: #000; color: #fff; }
-
-.page{
   min-height: 100vh;
-  min-height: 100svh;
+  min-height: 100svh;   /* phones: the visible height, so short pages never scroll */
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 0 var(--pad);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
-/* the name: a little above the upper third, like SANAA's */
-h1{
+/* Every page shares this header + <main> + footer skeleton. Header is
+   sticky, main grows to fill whatever space is left, and the footer is
+   pinned flush to the bottom of the viewport on short pages instead of
+   floating right after the content — while still being pushed down
+   naturally by the normal document flow on pages with more content. */
+.site-header{ flex: none; }
+main{ flex: 1 0 auto; width: 100%; }
+.site-footer{ flex: none; }
+
+a{ color: inherit; text-decoration: none; }
+img{ max-width: 100%; display: block; }
+ul{ margin: 0; padding: 0; list-style: none; }
+p{ margin: 0 0 1em; text-wrap: pretty; }
+button{ font-family: inherit; background: none; border: none; cursor: pointer; color: inherit; }
+input, textarea{ font-family: inherit; }
+
+::selection{ background: var(--off-black); color: var(--off-white); }
+
+/* Text boxes trimmed to the letters themselves (top of the capitals to the
+   baseline), so every margin above and below text is the gap the eye sees.
+   Browsers without support just keep their usual small extra space. */
+.detail-back, .page-head .sub, .about-copy p, .founder h3, .founder .role,
+.founder p, .detail-side .tag, .detail-side h1, .desc, .gi-title, .gi-meta,
+.gi-meta span, .contact-row dt, .contact-row dd, .fact dt, .fact dd, .home-caption,
+.f-left a, .f-right, .press-meta a{
+  text-box: trim-both cap alphabetic;
+}
+
+:focus-visible{
+  outline: 1.5px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- page transitions ----------
+   A curtain in the page background colour covers the content on arrival and
+   lifts once the page is ready to be seen; on the way out it drops back down
+   before the browser navigates, so the two halves join into one continuous
+   fade rather than a snap.
+
+   Two details make it read as clean rather than merely "a fade":
+
+   - The curtain sits BELOW the header in the stacking order (z-index 150 vs
+     the header's 200), so the masthead stays rock-steady across a navigation
+     and only the content beneath it changes. It also means the curtain never
+     has to match the header's white against the content area's grey, which
+     is what made the earlier version look slightly off.
+   - html carries the background colour too, so there is no white flash in
+     the instant between one document being torn down and the next painting.
+
+   The animation below is the no-JS fallback: if js/transition.js never runs,
+   the curtain still lifts on its own. js/transition.js overrides it with the
+   .is-ready class as soon as the page has loaded, which is almost always
+   sooner. */
+/* Modern browsers (Chrome, Edge, Safari 18.2+) use the browser's own
+   cross-page transition instead of the curtain: the old page dissolves
+   straight into the new one, with no blank moment in between. The header is
+   identical on both pages, so it simply stays put. A one-line script in each
+   page's <head> adds "vt" to <html> where this is supported, which switches
+   the curtain off. Every other browser keeps the curtain below. */
+@view-transition{ navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root){
+  animation-duration: .42s;
+  animation-timing-function: cubic-bezier(.4,0,.2,1);
+}
+html.vt::after{ display: none; }
+
+@keyframes curtain-lift{ from{ opacity: 1 } to{ opacity: 0 } }
+html{ background: var(--bg); }
+html::after{
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: var(--bg);
+  pointer-events: none;
+  opacity: 1;
+  animation: curtain-lift .34s var(--ease) 1.1s both;
+}
+/* Both directions are explicit animations (not transitions): a transition
+   starting from an animated value gets skipped by browsers, which is what
+   made new pages pop in instead of fading. */
+@keyframes curtain-out{ from{ opacity: 1 } to{ opacity: 0 } }
+@keyframes curtain-in{  from{ opacity: 0 } to{ opacity: 1 } }
+html.is-ready::after{
+  opacity: 0;
+  animation: curtain-out .4s cubic-bezier(.33,0,.2,1) both;
+}
+html.page-leaving::after{
+  opacity: 1;
+  animation: curtain-in .24s cubic-bezier(.4,0,.6,1) both;
+}
+
+/* Leaving a page from the open menu: the menu doesn't slide away (that slide
+   would be cut off halfway by the page change and look like a jump). Instead
+   it fades out in step with the curtain, and the X under it is already back
+   to the three lines, so the next page arrives looking exactly the same. */
+html.page-leaving .menu-panel{
+  opacity: 0;
+  transition: opacity .24s cubic-bezier(.4,0,.6,1);
+}
+html.page-leaving .menu-btn span{ transition: none !important; }
+html.page-leaving body.menu-open .menu-btn span:nth-child(1){ top: 0; transform: translateY(0); }
+html.page-leaving body.menu-open .menu-btn span:nth-child(2){ opacity: 1; }
+html.page-leaving body.menu-open .menu-btn span:nth-child(3){ top: 100%; transform: translateY(-100%); }
+
+/* Used for one frame when a page is restored from the back/forward cache, so
+   resetting the menu doesn't play any animation. */
+html.no-motion .menu-panel,
+html.no-motion .menu-overlay,
+html.no-motion .menu-scrim::before,
+html.no-motion .menu-btn span,
+html.no-motion main,
+html.no-motion .site-footer{ transition: none !important; }
+
+/* Always reserve the scrollbar's space, so the header (wordmark, menu icon)
+   never shifts sideways between a page that scrolls and one that doesn't. */
+html{ scrollbar-gutter: stable; }
+
+/* The page is NOT set to overflow:hidden while the menu is open — toggling
+   that is what made the page shift. js/menu.js stops wheel/touch scrolling
+   on the overlay instead, which changes nothing about the page's layout. */
+body.lightbox-open{ overflow: hidden; }
+
+/* ---------- fade-behind ----------
+   Whatever sits "behind" an overlay dims down to 30% opacity — far enough
+   back that the overlay clearly takes focus, but everything stays legible
+   rather than disappearing. The header never fades: the masthead stays at
+   full strength in both cases so the page keeps its anchor. Same duration
+   and easing as the project slideshow, so menu and enlarged image read as
+   the same gesture. */
+/* Menu: the page itself is never touched. Changing its opacity forced the
+   browser to re-render it on a separate layer, which nudged images and text
+   by a fraction of a pixel — the little "jump". Instead a veil in the page
+   colour (.menu-scrim::before) fades in over the content below the header;
+   70% veil over the page looks exactly like the page at 30%. */
+main, .site-footer{
+  transition: opacity var(--dur) var(--ease);
+}
+/* An enlarged project image takes the page over completely: everything behind
+   it goes fully, so nothing competes with the image. The header is the one
+   exception in both cases — it never fades. */
+body.lightbox-open main,
+body.lightbox-open .site-footer{
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce){
+  main, .site-footer, .menu-scrim::before{ transition: none; }
+}
+
+/* ---------- layout helpers ---------- */
+/* Full width, fixed gutters. Every page's content keeps exactly the same
+   distance from the left and right edges of the window at any size; widening
+   the window widens the content rather than re-centring it. */
+.container{
+  width: 100%;
   margin: 0;
-  padding-top: 25vh;
-  padding-top: 25svh;
-  font-size: 22px;
-  line-height: 1.2;
-  font-weight: 400;               /* same weight as the text, like SANAA */
-  letter-spacing: .04em;
+  padding-inline: var(--pad);
+}
+.prose{ max-width: var(--prose); }
+.center{ margin-inline: auto; text-align: center; }
+
+.eyebrow{
+  display: inline-block;
+  font-family: var(--f-body);
   text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: .68rem;
+  font-weight: 500;
+  color: var(--accent);
 }
 
-/* the text: small, centred, lower down */
-.text{
-  max-width: 900px;
-  margin: auto 0;                 /* sits in the middle of the space below the name */
-  padding: 56px 0 48px;
-  font-size: 13px;
-  line-height: 1.5;
+/* ---------- crosshair signature mark ---------- */
+.mark{
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  position: relative;
+  flex: none;
 }
-.text p{
-  margin: 0 auto 1em;             /* js/typeset.js gives all paragraphs one shared width */
-}
-.nb{ white-space: nowrap; }       /* names and phrases that must not be split */
-.nb.nb-off{ white-space: normal; } /* set by js/typeset.js only if a name is wider than the screen */
-@media (max-width: 340px){
-  .text{ font-size: 12px; }        /* smallest phones: the longest name still fits on one line */
-}
-.text p:last-child{ margin-bottom: 0; }
+.mark::before, .mark::after{ content: ""; position: absolute; background: currentColor; }
+.mark::before{ left: 50%; top: 0; width: 1px; height: 100%; transform: translateX(-50%); }
+.mark::after{ top: 50%; left: 0; height: 1px; width: 100%; transform: translateY(-50%); }
 
-a{
-  color: inherit;
+/* corner registration marks — used only on featured images */
+.crossmarks{ position: relative; }
+.crossmarks::before, .crossmarks::after,
+.crossmarks .cm-tr, .crossmarks .cm-br{
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+.crossmarks::before{ top: -7px; left: -7px; border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+.crossmarks::after{ bottom: -7px; left: -7px; border-bottom: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+.crossmarks .cm-tr{ top: -7px; right: -7px; border-top: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+.crossmarks .cm-br{ bottom: -7px; right: -7px; border-bottom: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+
+/* ---------- image placeholder ---------- */
+.img-placeholder{
+  position: relative;
+  width: 100%;
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.img-placeholder.wide{ aspect-ratio: 16/10; }
+.img-placeholder.tall{ aspect-ratio: 3/4; }
+.img-placeholder.square{ aspect-ratio: 1/1; }
+
+/* Real photography/renderings dropped into a placeholder frame — fills the
+   frame completely, cropping to cover rather than distorting. */
+.img-placeholder img{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ph-tag{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px;
+  padding: 6px 10px;
+  font-size: .68rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+/* ==========================================================================
+   HEADER
+   ========================================================================== */
+.site-header{
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--header-h);
+  padding: 0 var(--pad);
+  /* Same off-white as the page — the hairline rule alone separates them. */
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: none;
+}
+
+.wordmark{
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: var(--wm-size);
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1;
+  /* A tad thinner than full bold. Times New Roman has no semibold, so the
+     bold is trimmed instead: a hairline in the header colour drawn over each
+     letter's edge takes a fraction of a pixel off every stroke. */
+  -webkit-text-stroke: .02em var(--bg-header);
+}
+.wordmark .plus{ font-weight: 400; opacity: .55; margin: 0 .2em; -webkit-text-stroke: 0; }
+
+/* menu icon — classic three horizontal lines, vertically centred in the
+   header so it sits level with the centre of "MILOJEVIĆ + WILDE". */
+.menu-btn{
+  flex: none;
+  align-self: center;
+  width: 26px;
+  height: 17px;
+  margin: 0;
+  position: relative;
+  padding: 0;
+}
+.menu-btn span{
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 1.5px;
+  background: var(--ink);
+  transition: top .3s cubic-bezier(.65,0,.2,1), transform .3s cubic-bezier(.65,0,.2,1), opacity .2s ease;
+}
+.menu-btn span:nth-child(1){ top: 0; transform: translateY(0); }
+.menu-btn span:nth-child(2){ top: 50%; transform: translateY(-50%); }
+.menu-btn span:nth-child(3){ top: 100%; transform: translateY(-100%); }
+
+/* all three lines converge on the icon's own centre, so the X forms in
+   exactly the same spot the hamburger occupied — nothing jumps or shifts */
+body.menu-open .menu-btn span:nth-child(1){ top: 50%; transform: translateY(-50%) rotate(45deg); }
+body.menu-open .menu-btn span:nth-child(2){ opacity: 0; }
+body.menu-open .menu-btn span:nth-child(3){ top: 50%; transform: translateY(-50%) rotate(-45deg); }
+
+/* ==========================================================================
+   MENU OVERLAY — slides from the right, same width as the detail info panel
+   ========================================================================== */
+.menu-overlay{
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  visibility: hidden;
+  pointer-events: none;
+  /* delay hiding until the panel's own slide-out transition (.38s) has
+     finished, so closing plays the same slide animation as opening
+     instead of the panel just vanishing the instant menu-open is removed */
+  transition: visibility 0s linear var(--dur);
+}
+body.menu-open .menu-overlay{
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.menu-scrim{
+  position: absolute;
+  inset: 0;
+  background: transparent;
+}
+.menu-scrim::before{
+  content: "";
+  position: absolute;
+  inset: 0;            /* the header fades too, wordmark included */
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+body.menu-open .menu-scrim::before{ opacity: .7; }
+
+.menu-panel{
+  /* Width is proportioned to the nav text itself: --menu-w is only as wide as
+     the longest label needs, plus the page gutter (--pad) on the right so the
+     panel's inner text column lines up with the site's own right-hand gutter.
+     The panel no longer reaches far further out than the menu requires. */
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  left: auto;
+  width: calc(var(--menu-w) + var(--pad));
+  background: var(--bg-menu);    /* plain white, no edge line */
+  color: var(--ink);
+  padding: 0 var(--pad) 32px clamp(20px, 4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform .38s cubic-bezier(.65,0,.2,1);
+}
+body.menu-open .menu-panel{ transform: translateX(0); }
+
+/* The close X is drawn exactly like the hamburger turned into an X (same box,
+   same line weight) and sits in exactly the same spot: the row is the header's
+   height (minus its 1px rule) and the panel's right padding equals the page
+   gutter, so the X lands precisely where the three lines were. */
+.menu-top{
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: calc(var(--header-h) - 1px);
+  flex: none;
+}
+.menu-close{
+  width: 26px; height: 17px; position: relative; padding: 0; flex: none;
+}
+.menu-close::before, .menu-close::after{
+  content: "";
+  position: absolute;
+  top: 50%; left: 0;
+  width: 100%; height: 1.5px;
+  background: var(--ink);
+}
+.menu-close::before{ transform: translateY(-50%) rotate(45deg); }
+.menu-close::after{ transform: translateY(-50%) rotate(-45deg); }
+
+.menu-nav{ margin: auto 0; }
+.menu-nav a{
+  font-family: var(--f-body);
+  font-size: .95rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  display: block;
+  padding: 15px 1px;
+  color: var(--ink);
+  opacity: .6;
+  transition: opacity .2s ease;
+}
+.menu-nav a:hover, .menu-nav a.current{ opacity: 1; }
+.menu-nav a.current{ text-decoration: underline; text-underline-offset: 5px; }
+
+/* ==========================================================================
+   PAGE HEAD — small eyebrow + one brief line. No shouting titles.
+   ========================================================================== */
+.page-head{
+  padding-top: var(--s3);
+  padding-bottom: var(--s3);
+}
+.page-head .eyebrow{ display: block; margin-bottom: 10px; }
+/* Intro copy is left bound and runs to the same gutter as everything else,
+   so it grows with the window instead of stopping at a fixed measure. */
+.page-head .sub{
+  font-size: var(--fs-text);
+  line-height: var(--lh-text);
+  color: var(--ink);
+  margin: 0;
+  max-width: none;
+}
+.page-head .sub.sub-wide{ max-width: none; }
+
+/* ==========================================================================
+   HOMEPAGE
+   ========================================================================== */
+/* The area between header and footer is a size container, so the
+   square can be fitted against both its width and its height. The square is
+   centred in that space with breathing room above and below; the caption sits
+   in the room beneath it so the image itself stays dead centre. */
+.home-main{
+  position: relative;
+  min-height: 340px;
+}
+.home-hero{
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.home-square{
+  /* the caption hangs under the square; reserving its height here keeps
+     the square + caption centred together, with exactly --s3 above the
+     square and below the caption when the height is what limits the size */
+  --cap: calc(var(--s2) + 1.2 * .95rem);
+  position: relative;
+  width: min(100cqw - 2 * var(--pad), 100cqh - 2 * var(--s3) - var(--cap));
+  aspect-ratio: 1 / 1;
+  margin-bottom: var(--cap);
+}
+.home-img{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;   /* crop evenly left and right */
+  opacity: 0;
+  z-index: 1;
+  transition: opacity 1.8s cubic-bezier(.45,0,.25,1);
+  -webkit-user-select: none;
+  user-select: none;
+  /* A barely-there light grey hairline, drawn on the image itself (inside
+     its edge), so pale images don't dissolve into the page background. It
+     fades in and out together with its image. */
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.home-img.is-on{ opacity: 1; }
+
+/* Same type as the old line under the header wordmark. */
+.home-caption{
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  margin: var(--s2) 0 0;
+  /* same type as the menu titles */
+  font-family: var(--f-body);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-size: .95rem;
+  line-height: 1.2;
+  color: rgba(28, 27, 24, .6);
+  white-space: nowrap;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1.4s cubic-bezier(.45,0,.25,1);
+}
+.home-caption.is-on{ opacity: 1; }
+
+/* ==========================================================================
+   ABOUT
+   ========================================================================== */
+/* About page uses the same top padding as .page-head (Projects/Press/Contact)
+   so every page starts its content the same distance below the site header. */
+.about-copy{
+  padding-top: var(--s3);
+  padding-bottom: 0;
+}
+/* Left bound, full gutter width — the paragraph grows with the window and
+   keeps the same distance to both edges rather than sitting in a centred
+   column that drifts inward as the window widens. */
+.about-copy p{
+  font-size: var(--fs-text);        /* same as the founders' bios */
+  line-height: var(--lh-text);
+  color: var(--ink);
+  max-width: none;
+  margin-inline: 0;
+  font-family: var(--f-body);
+  font-weight: 300;
+}
+.about-copy p{ margin-bottom: 0; }
+.about-copy p + p{ margin-top: var(--s2); }   /* clearly more than the line spacing */
+
+/* Links inside running text: a fine underline in the hairline grey that
+   darkens on hover, so they read as links without shouting. */
+.text-link{
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
+  text-underline-offset: .18em;
+  text-decoration-color: var(--ink-faint);
+  transition: text-decoration-color .2s ease;
 }
-a:hover, a:focus-visible{ text-decoration: none; outline: none; }
+.text-link:hover{ text-decoration-color: var(--ink); }
 
-@media (max-width: 600px){
-  h1{ padding-top: 18vh; padding-top: 18svh; font-size: 20px; }
-  .text{ padding-top: 44px; }
+/* Italics are reserved for titles of publications and exhibitions (<em>),
+   never for names of people, institutions or offices. */
+
+/* Founders share the exact same edges as the studio paragraph above, so both
+   blocks align left and right at every viewport width — the two columns
+   simply grow as the window widens. */
+.founders{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: none;
+  margin-inline: 0;
+  gap: var(--s3);
+  padding-top: var(--s3);
+  padding-bottom: var(--s3);
+  border-top: 1px solid var(--line);
+  margin-top: var(--s3);
+}
+.founder h3{
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  line-height: 1.2;
+  margin: 0 0 calc(var(--s1) + 4px);
+}
+.founder .role{
+  display: block;
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--ink-soft);
+  margin-bottom: var(--s2);
+}
+.founder p{ font-size: var(--fs-text); line-height: var(--lh-text); color: var(--ink); margin: 0; }
+
+/* ==========================================================================
+   GRID — Projects & Press
+   ========================================================================== */
+.grid{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s3) var(--s2);
+  padding-bottom: var(--s3);
+}
+.grid-item{ display: block; }
+.grid-item .img-placeholder{ margin-bottom: var(--s2); }
+.gi-title{
+  font-family: var(--f-body);
+  font-size: 1.02rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  line-height: 1.3;
+  margin-bottom: var(--s1);
+}
+.gi-meta{
+  display: flex;
+  gap: 10px;
+  font-size: .72rem;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+a.grid-item{ transition: opacity .2s ease; }
+a.grid-item:hover{ opacity: .72; }
+
+/* Empty "coming soon" cards on the Projects grid — same frame as a real
+   project card, but not a link and with no hover reaction. */
+.grid-item-placeholder{ cursor: default; }
+
+/* Press cards: on hover, the placeholder image fades away and a short
+   descriptive blurb fades in within the same frame. */
+.press-item .img-placeholder{ position: relative; }
+.press-item .ph-hover{
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(20px, 3vw, 32px);
+  text-align: center;
+  font-size: .84rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.press-item:hover .ph-hover{ opacity: 1; }
+.press-item{ cursor: pointer; }
+/* On a real hover-capable pointer (mouse/trackpad), clicking a press
+   card does nothing — only hovering reveals the caption — so the
+   pointer cursor is dropped to avoid implying it's clickable. Touch
+   devices (no hover) keep the pointer cursor from the rule above,
+   since tapping is how they reveal the caption. */
+@media (hover: hover) and (pointer: fine){
+  .press-item{ cursor: default; }
+}
+/* Tap-to-reveal for touch devices, where :hover isn't available. JS
+   (js/press.js) toggles .is-active — tapping a second item clears the
+   first, so only one caption shows at a time, same as one-at-a-time hover. */
+.press-item.is-active .ph-hover{ opacity: 1; }
+
+
+/* ==========================================================================
+   PROJECT DETAIL — single-frame slideshow + info panel, split 50/50
+   (image left, text right — equal halves that grow with the window)
+   ========================================================================== */
+.detail-back{
+  display: block;            /* not inline: an inline box would sit in a taller text line */
+  width: fit-content;
+  margin-top: var(--s3);
+  font-size: .78rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--ink-soft);
+}
+.detail-back:hover{ color: var(--ink); }
+
+/* Desktop:  [ image ]  [ category              ]   ← level with the image top
+                        [ TITLE                 ]
+                        [ description …         ]
+                        [ LOCATION         ...  ]   fact rows share the
+                        [ YEAR             ...  ]   remaining height
+                        [ CLIENT           ...  ]   ← last rule level with
+             [ ‹ ›        1 / 4 ]                      the image bottom
+   The image is square, half the width (or less on a wide, short window, so
+   the image row always fits on screen); the text column takes the rest.
+   js/slider.js sizes the image and checks the text column fits beside it;
+   when it doesn't (even with the fact rows at their tightest), the page
+   switches to the stacked layout (.is-stacked), same as on phones. */
+.detail{
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--s3);
+  margin-top: var(--s3);
+  padding-bottom: var(--s3);
+}
+
+.slider{ flex: none; min-width: 0; width: calc(50% - var(--s3) / 2); }
+
+/* The stage wraps the frame without clipping; the arrows sit in the row
+   beneath it (see .slider-zone). js/slider.js pins frame, stage and the
+   counter row to the image's pixel size. */
+.slider-stage{
+  position: relative;
+  width: 100%;
+  margin-bottom: var(--meta-h);
+}
+
+.slider-frame{
+  position: relative;
+  aspect-ratio: 1/1; /* fallback for the instant before js/slider.js pins an
+                         explicit pixel width+height (its source of truth) */
+  overflow: hidden; /* clips the two sliding image layers to the frame */
+}
+
+/* The two image layers used to animate between slides. Both are pinned
+   to fill the frame exactly, so only their transform moves. */
+.slide-layer{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: translateX(0);
+  z-index: 1;
+}
+
+/* Arrows: always visible, in the row under the image, starting flush with
+   its left edge — "1 / 4" ends flush with its right edge. Same on every
+   screen size. */
+.slider-zone{
+  position: absolute;
+  top: auto;
+  bottom: calc(-1 * var(--meta-h));
+  height: var(--meta-h);
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  z-index: 5;
+}
+.slider-zone.left{  left: 0; }
+.slider-zone.right{ left: 34px; }
+
+/* A thin plus sign instead of the browser's generic magnifier. */
+.slider-frame{
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M14 7v14M7 14h14' stroke='%23000' stroke-opacity='.4' stroke-width='3.5'/%3E%3Cpath d='M14 7v14M7 14h14' stroke='%23fff' stroke-width='1.3'/%3E%3C/g%3E%3C/svg%3E") 14 14, pointer;
+}
+
+.slider-arrow{
+  pointer-events: auto;
+  width: 44px;
+  height: var(--meta-h);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  transition: color .2s ease;
+}
+/* the chevron drawing has a little empty space on its left; the negative
+   margin takes it up so the arrow starts exactly at the image edge */
+.slider-arrow svg{ width: 17px; height: 17px; margin-left: -6px; }
+.slider-arrow:hover{ color: var(--ink); }
+
+.slider-meta{
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: var(--meta-h);
+  margin-top: calc(-1 * var(--meta-h));
+  pointer-events: none;
+}
+.slider-counter{
+  font-family: var(--f-body);
+  font-size: .74rem;
+  letter-spacing: .08em;
+  color: var(--ink-soft);
+  flex: none;
+}
+
+/* Press detail pages show two static images stacked in the slot the
+   slider occupies on project pages. */
+.press-images{
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.press-meta{ margin-top: var(--s2); }
+.press-meta a{
+  display: inline-block;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+  transition: color .2s ease, border-color .2s ease;
+}
+.press-meta a:hover{ color: var(--ink); border-color: var(--ink); }
+
+/* Text column: as tall as the image (the margin keeps it clear of the
+   arrow row): category level with the image's top edge, then title and
+   description, then the facts, whose rows share whatever height is left so
+   their last rule lines up with the image's bottom edge. */
+.detail-side{
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--meta-h);
+}
+.press-images + .detail-side{ margin-bottom: 0; }
+.detail-head{ margin-bottom: var(--s3); }
+.detail-side .tag{
+  display: block;
+  font-size: .68rem;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--accent);
+  margin: 0 0 var(--s2);
+}
+.detail-side h1{
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+  line-height: 1.15;
+  margin: 0;
+}
+/* Project name on individual project pages — sans-serif bold capitalised.
+   Press headlines (which reuse .detail-side h1) keep the serif. */
+.detail-side h1.proj-name{
+  font-family: var(--f-body);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+
+.desc{
+  font-size: var(--fs-text);
+  line-height: var(--lh-text);
+  color: var(--ink);
+  margin: 0 0 var(--s3);
+}
+
+/* Fact rows: tight at minimum (--s1 above and below), growing evenly to
+   fill the column, but never taller than --fact-max; any space beyond that
+   sits between the description and the facts. */
+.facts{
+  --fact-max: calc(var(--s3) * 2.4);
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin: 0;
+}
+.fact{
+  flex: 1 1 auto;
+  max-height: var(--fact-max);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s1) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: .84rem;
+  line-height: 1.3;
+}
+.fact:first-child{ border-top: 1px solid var(--line); }
+.fact dt{
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.fact dd{ margin: 0; text-align: right; }
+
+/* ==========================================================================
+   CONTACT — a clear two-part layout: one large display-type email as the
+   primary call to action, paired with a tidy stack of secondary details.
+   Same page-head + rule rhythm as the rest of the site; the footer is
+   pinned to the bottom of the viewport by the global flex layout.
+   ========================================================================== */
+.contact-grid{
+  padding-bottom: var(--s3);
+  border-top: 1px solid var(--line);
+}
+
+.contact-details{ margin: 0; display: flex; flex-direction: column; max-width: none; }
+.contact-row{
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.contact-row dt{
+  font-size: .66rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--ink-soft);
+  margin-bottom: var(--s1);
+}
+.contact-row dd{
+  margin: 0;
+  font-family: var(--f-body);
+  font-weight: 300;
+  font-size: var(--fs-text);
+  line-height: var(--lh-text);
+  color: var(--ink);
+}
+.contact-row a:hover{ text-decoration: underline; }
+
+/* ==========================================================================
+   ENLARGED IMAGE — click a project image to grow it into the screen
+   ----------------------------------------------------------------------
+   The overlay is transparent: the page behind it dims to 30% (see the
+   fade-behind rules near the top) and the image grows out of its own frame
+   on top of it. Geometry is computed in js/lightbox.js and written as inline
+   styles on .lightbox-stage, which is also what the grow/shrink and the
+   slide-between-images animations act on.
+
+   .lightbox-stage is the image's frame — it clips. .lightbox-img fills it,
+   and on desktop scales up inside it on hover so the image can be explored
+   at 150% without the frame itself changing size.
+
+   Desktop: contained within the viewport with breathing room; hover to
+   magnify and explore; arrows to move through the set; click to close.
+   Touch: fills the screen edge to edge, dragged with a finger, tap to close.
+   ========================================================================== */
+.lightbox{
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  /* a fine X — the counterpart to the plus used to open it */
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M9 9l10 10M19 9L9 19' stroke='%23000' stroke-opacity='.4' stroke-width='3.5'/%3E%3Cpath d='M9 9l10 10M19 9L9 19' stroke='%23fff' stroke-width='1.3'/%3E%3C/g%3E%3C/svg%3E") 14 14, pointer;
+  transition: opacity var(--dur) var(--ease), visibility 0s linear var(--dur);
+}
+/* Asymmetric on purpose: the overlay appears almost immediately so the image
+   is solid while it grows, but on the way out it fades over the full duration
+   so the shrinking image dissolves rather than snapping back to the crop of
+   the thumbnail underneath it. */
+body.lightbox-open .lightbox{
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity .18s var(--ease), visibility 0s linear 0s;
+}
+
+.lightbox-stage{
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;      /* clips the image when it magnifies on hover */
+  /* Same hairline as the unenlarged frame, so the image keeps its outline
+     when it grows. Not on touch, where the image runs past every edge of
+     the screen and a border would simply sit off-screen. */
+  border: 1px solid var(--line);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.lightbox-stage.is-hidden{ display: none; }
+.lightbox.is-touch .lightbox-stage{ border: none; }
+
+.lightbox-img{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 50%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: transform;
+}
+/* Magnify-and-explore. The translate is computed from the cursor position in
+   js/lightbox.js; the short transition lets the image chase the cursor
+   smoothly instead of snapping to every mousemove. */
+.lightbox-stage.is-zoomed .lightbox-img{
+  transition: transform .22s cubic-bezier(.22,1,.36,1);
+}
+.lightbox-stage.is-resetting .lightbox-img{
+  transition: transform var(--dur) var(--ease);
+}
+
+/* Arrows sit over the left and right edges of the image, positioned to match
+   the stage by JS. The zones don't take pointer events so the hover-magnify
+   keeps working underneath them. */
+.lightbox-arrow{
+  position: absolute;
+  z-index: 3;
+  width: 34px;
+  height: 44px;   /* keep in sync with ARROW_W / ARROW_H in js/lightbox.js */
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, color .2s ease, transform .25s var(--ease);
+}
+.lightbox-arrow svg{ width: 17px; height: 17px; }
+.lightbox-arrow:hover{ color: var(--ink); }
+.lightbox-arrow.prev:hover{ transform: translateX(-3px); }
+.lightbox-arrow.next:hover{ transform: translateX(3px); }
+.lightbox.show-arrows .lightbox-arrow{ opacity: 1; pointer-events: auto; }
+.lightbox.is-single .lightbox-arrow{ display: none; }
+
+/* On touch the image is dragged directly, so the browser must not claim the
+   gesture for panning/zooming the page underneath. The enlarged image fills
+   the screen here, so there is no space beside it — the arrows are pinned
+   over the image at the screen edges instead, and given a soft dark halo
+   (the same trick as the plus/minus cursors) so they stay readable on top of
+   any photograph. They are always visible, since touch has no hover. */
+.lightbox.is-touch{ touch-action: none; cursor: default; }
+.lightbox.is-touch .lightbox-arrow{
+  opacity: 1;
+  pointer-events: auto;
+  color: #fff;
+  filter: drop-shadow(0 0 2px rgba(0,0,0,.55)) drop-shadow(0 1px 4px rgba(0,0,0,.35));
+}
+
+@media (prefers-reduced-motion: reduce){
+  .lightbox{ transition: opacity .01s linear, visibility 0s linear 0s; }
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+.site-footer{
+  border-top: 1px solid var(--line);
+  padding: var(--s3) var(--pad);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+}
+.f-left{ display: flex; flex-wrap: wrap; gap: 18px; }
+.f-left a, .f-right{
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ink-soft);
+}
+.f-left a:hover{ color: var(--ink); }
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 900px){
+  .founders{ grid-template-columns: 1fr; }
+}
+
+/* STACKED — phones and upright tablets, and any desktop window where the
+   text column doesn't fit beside the image (js/slider.js adds .is-stacked):
+   image with its arrow row, then category + title, description, facts. */
+.detail.is-stacked{ flex-direction: column; gap: var(--s3); }
+.detail.is-stacked .slider{ margin-bottom: -16px; width: 100%; }
+.detail.is-stacked .detail-side{ flex: none; margin-bottom: 0; display: block; }
+.detail.is-stacked .facts{ display: block; }
+.detail.is-stacked .fact{ max-height: none; padding: var(--s2) 0; }
+@media (max-width: 900px) and (orientation: portrait){
+  .detail{ flex-direction: column; gap: var(--s3); }
+  .slider{ margin-bottom: -16px; width: 100%; }   /* counter baseline → category = --s3 */
+  .press-images{ flex: none; }
+  .detail-side{ flex: none; margin-bottom: 0; display: block; }
+  .facts{ display: block; }
+  .fact{ max-height: none; padding: var(--s2) 0; }
+  .press-meta{ margin-top: var(--s2); }
+}
+
+@media (max-width: 760px){
+  .grid{ grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px){
+  :root{ --header-h: 64px; }
+  .grid{ grid-template-columns: 1fr; }
+  .site-footer{ flex-direction: column; }
 }
